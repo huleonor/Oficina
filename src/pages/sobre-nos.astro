@@ -1,10 +1,7 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
-import ServiceIcon from '../components/ServiceIcon.astro';
-import { u } from '../lib/url';
 import { business } from '../data/business';
 import { resumo } from '../lib/horario';
 import { photos, srcset, src } from '../data/images';
@@ -14,9 +11,8 @@ const crumbs = [
   { name: 'Início', path: '/' },
   { name: 'Sobre nós', path: '/sobre-nos/' },
 ];
-const servicos = (await getCollection('servicos')).sort((a, b) => a.data.order - b.data.order);
 
-// Diferenciais indicados pelo dono da oficina.
+// Diferenciais indicados pelo dono da oficina (lista simples, sem cartões numerados).
 const diferenciais = [
   { t: 'Transparência', d: 'Explicamos o que encontrámos no carro e o orçamento antes de avançar com a reparação.' },
   { t: 'Acompanhamento durante o processo', d: 'Damos-lhe notícias do carro enquanto está na oficina e explicamos o que foi feito quando o vem buscar.' },
@@ -38,7 +34,7 @@ const fotos = ['ferrari', 'maserati', 'oleo', 'roda'] as const;
 
   <section class="section ab-intro">
     <div class="container ab-intro-grid">
-      <div class="ab-copy" data-reveal>
+      <div class="ab-copy">
         <h2 class="t-h2">A oficina</h2>
         <p class="t-lead">A INOVACAR faz manutenção e reparação mecânica de automóveis, na R. da Paz, em Aveiro.</p>
         <p class="t-soft">Pode ligar diretamente para a oficina e falar sobre o seu carro antes de o trazer. Diga-nos a marca, o modelo e o que está a acontecer, e indicamos o passo seguinte.</p>
@@ -49,42 +45,24 @@ const fotos = ['ferrari', 'maserati', 'oleo', 'roda'] as const;
     </div>
   </section>
 
-  <section class="section-tight ab-band" aria-labelledby="distingue-title">
-    <div class="container">
-      <h2 class="t-h3 ab-title" id="distingue-title" data-reveal>O que nos distingue</h2>
-    </div>
-    <div class="container ab-scroller-wrap">
-      <ol role="list" class="ab-scroller ab-diffs">
-        {diferenciais.map((d, i) => (
-          <li class="ab-diff" data-reveal style={`--d:${i * 80}ms`}>
-            <span class="ab-diff-n t-num" aria-hidden="true">{i + 1}</span>
-            <h3 class="ab-diff-t">{d.t}</h3>
-            <p>{d.d}</p>
-          </li>
+  <section class="section-tight" aria-labelledby="distingue-title">
+    <div class="container ab-ways">
+      <h2 class="t-h2" id="distingue-title">Como trabalhamos</h2>
+      <dl class="ab-ways-list">
+        {diferenciais.map((d) => (
+          <div>
+            <dt>{d.t}</dt>
+            <dd>{d.d}</dd>
+          </div>
         ))}
-      </ol>
-    </div>
-  </section>
-
-  <section class="section-tight" aria-labelledby="fazemos-title">
-    <div class="container">
-      <h2 class="t-h3 ab-title" id="fazemos-title" data-reveal>O que fazemos</h2>
-      <ul role="list" class="ab-chips" data-reveal>
-        {servicos.map((s) => (
-          <li>
-            <a class="ab-chip" href={u(`/servicos/${s.id}/`)}>
-              <ServiceIcon name={s.data.icon} class="ab-chip-icon" />{s.data.name}
-            </a>
-          </li>
-        ))}
-      </ul>
+      </dl>
     </div>
   </section>
 
   <section class="section-tight section-muted" aria-labelledby="pratico-title">
     <div class="container">
-      <h2 class="t-h3 ab-title" id="pratico-title" data-reveal>Informação prática</h2>
-      <ul role="list" class="ab-info" data-reveal>
+      <h2 class="t-h3 ab-title" id="pratico-title">Informação prática</h2>
+      <ul role="list" class="ab-info">
         <li>
           <a class="ab-row" href={business.directionsHref} target="_blank" rel="noopener">
             <span class="ab-row-icon"><Icon name="pin" /></span>
@@ -111,7 +89,7 @@ const fotos = ['ferrari', 'maserati', 'oleo', 'roda'] as const;
 
   <section class="section-tight ab-photos" aria-labelledby="fotos-title">
     <div class="container">
-      <h2 class="t-h3 ab-title" id="fotos-title" data-reveal>Fotografias da oficina</h2>
+      <h2 class="t-h3 ab-title" id="fotos-title">Fotografias da oficina</h2>
     </div>
     <div class="container ab-scroller-wrap">
       <ul role="list" class="ab-scroller ab-gallery">
@@ -133,51 +111,13 @@ const fotos = ['ferrari', 'maserati', 'oleo', 'roda'] as const;
   .ab-photo { border-radius: var(--radius-l); overflow: hidden; aspect-ratio: 4 / 3; box-shadow: var(--shadow-raised); }
   .ab-photo img { width: 100%; height: 100%; object-fit: cover; }
 
-  /* Listas horizontais: grelha no computador, carrossel no telemóvel */
-  .ab-scroller { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
-  .ab-diff {
-    display: grid;
-    gap: var(--space-2);
-    align-content: start;
-    padding: var(--space-5);
-    border-radius: var(--radius-l);
-    background: var(--surface-white);
-    border: 1px solid var(--line);
-    border-top: 3px solid var(--brand-turquoise);
-    transition: transform var(--dur-standard) var(--ease), box-shadow var(--dur-standard) var(--ease);
-  }
-  .ab-diff:hover { transform: translateY(-3px); box-shadow: 0 14px 28px -16px rgba(38, 41, 60, 0.4); }
-  .ab-diff-t { font-family: var(--font-display); font-weight: 600; font-size: 1.2rem; line-height: 1.2; margin-top: var(--space-2); }
-  .ab-diff-n {
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: rgba(54, 179, 175, 0.16);
-    color: var(--brand-turquoise-ink);
-    font-family: var(--font-display);
-    font-weight: 700;
-  }
-  .ab-diff p { color: var(--ink-soft); font-size: 0.95rem; line-height: 1.45; }
-
-  .ab-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-  .ab-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding: 8px 14px 8px 8px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--surface-white);
-    font-weight: 600;
-    font-size: 0.95rem;
-    text-decoration: none;
-    transition: border-color var(--dur-quick) var(--ease), background-color var(--dur-quick) var(--ease), transform var(--dur-quick) var(--ease);
-  }
-  .ab-chip:hover { border-color: var(--brand-dark); transform: translateY(-2px); }
-  .ab-chip:active { transform: scale(0.97); }
-  .ab-chip-icon { width: 28px; height: 28px; padding: 3px; border-radius: 50%; background: rgba(54, 179, 175, 0.14); }
+  /* Galeria: grelha no computador, carrossel no telemóvel */
+  .ab-scroller { display: grid; gap: var(--space-4); }
+  .ab-ways { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: var(--space-6); align-items: start; }
+  .ab-ways-list { display: grid; border-top: 2px solid var(--line-strong); }
+  .ab-ways-list > div { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); gap: var(--space-2) var(--space-5); padding-block: var(--space-4); border-bottom: 1px solid var(--line); }
+  .ab-ways-list dt { font-family: var(--font-display); font-weight: 600; font-size: 1.2rem; line-height: 1.25; }
+  .ab-ways-list dd { margin: 0; color: var(--ink-soft); }
 
   .ab-info { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
   .ab-row {
@@ -195,7 +135,7 @@ const fotos = ['ferrari', 'maserati', 'oleo', 'roda'] as const;
   .ab-row-icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: rgba(54, 179, 175, 0.16); color: var(--brand-dark); }
   .ab-row-icon :global(svg) { width: 18px; height: 18px; }
   .ab-row-text { display: grid; gap: 2px; font-weight: 600; line-height: 1.3; min-width: 0; }
-  .ab-row-label { font-size: var(--fs-label); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); font-weight: 600; }
+  .ab-row-label { font-size: var(--fs-label); color: var(--ink-soft); font-weight: 600; }
   .ab-row-go { width: 18px; height: 18px; margin-left: auto; flex: none; color: var(--ink-soft); transition: transform var(--dur-standard) var(--ease); }
   a.ab-row:hover .ab-row-go { transform: translateX(4px); }
 
@@ -207,6 +147,10 @@ const fotos = ['ferrari', 'maserati', 'oleo', 'roda'] as const;
   @media (max-width: 960px) {
     .ab-intro-grid { grid-template-columns: 1fr; gap: var(--space-5); }
     .ab-info { grid-template-columns: 1fr; gap: var(--space-2); }
+    .ab-ways { grid-template-columns: 1fr; gap: var(--space-4); }
+  }
+  @media (max-width: 560px) {
+    .ab-ways-list > div { grid-template-columns: 1fr; }
   }
 
   @media (max-width: 760px) {
@@ -225,10 +169,7 @@ const fotos = ['ferrari', 'maserati', 'oleo', 'roda'] as const;
       scrollbar-width: none;
     }
     .ab-scroller::-webkit-scrollbar { display: none; }
-    .ab-diff { flex: 0 0 72%; scroll-snap-align: start; padding: var(--space-4); }
     .ab-shot { flex: 0 0 78%; scroll-snap-align: start; }
-    .ab-chip { font-size: 0.88rem; padding: 6px 12px 6px 6px; }
-    .ab-chip-icon { width: 24px; height: 24px; }
     .ab-row { padding: 12px 14px; }
     .ab-row-text { font-size: 0.95rem; }
   }

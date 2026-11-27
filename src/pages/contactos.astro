@@ -27,7 +27,7 @@ const crumbs = [
   <section class="ct">
     <div class="container ct-stack">
       <ul role="list" class="ct-actions">
-        <li data-reveal>
+        <li>
           <a class="ct-action" href={business.directionsHref} target="_blank" rel="noopener">
             <span class="ct-action-icon"><Icon name="pin" /></span>
             <span class="ct-action-text"><strong>Como chegar</strong><span>{business.address.street}, {business.address.postalCode} {business.address.locality}</span></span>
@@ -35,7 +35,7 @@ const crumbs = [
           </a>
         </li>
         {business.showEmail && (
-          <li data-reveal style="--d:60ms">
+          <li>
             <a class="ct-action" href={`mailto:${business.email}`}>
               <span class="ct-action-icon"><Icon name="mail" /></span>
               <span class="ct-action-text"><strong>Email</strong><span>{business.email}</span></span>
@@ -45,7 +45,7 @@ const crumbs = [
         )}
       </ul>
 
-      <div class="ct-hours" data-reveal style="--d:120ms">
+      <div class="ct-hours">
         <h2 class="ct-h">Horário</h2>
         <ul role="list" class="ct-week t-num">
           {linhas().map((w) => (
@@ -62,8 +62,8 @@ const crumbs = [
 
   <section class="ct-map-wrap" aria-labelledby="mapa-title">
     <div class="container">
-      <h2 class="ct-h" id="mapa-title" data-reveal>Onde estamos</h2>
-      <div class="ct-map" data-reveal>
+      <h2 class="ct-h" id="mapa-title">Onde estamos</h2>
+      <div class="ct-map">
         {mapEmbed ? (
           <Fragment set:html={mapEmbed} />
         ) : (

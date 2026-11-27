@@ -1,6 +1,8 @@
 ---
 import { u } from '../lib/url';
 import '../styles/global.css';
+// Fonte dos títulos pré-carregada: o título principal aparece logo com a letra certa, sem saltar.
+import displayFont from '@fontsource/barlow-semi-condensed/files/barlow-semi-condensed-latin-700-normal.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import MobileCallBar from '../components/MobileCallBar.astro';
@@ -47,6 +49,7 @@ const allSchema = [localBusiness, ...schema];
 <html lang="pt-PT">
   <head>
     <meta charset="utf-8" />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <script is:inline>document.documentElement.classList.add('js');</script>
     <title>{title}</title>

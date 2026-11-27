@@ -1,6 +1,6 @@
 ---
 // Serviços em cartões. Computador: grelha de 4. Telemóvel: carrossel horizontal com barra de progresso.
-// Os ícones animam uma vez quando o cartão entra no ecrã e em contínuo ao passar o rato.
+// Os ícones animam ao passar o rato.
 import type { CollectionEntry } from 'astro:content';
 import { u } from '../lib/url';
 import Icon from './Icon.astro';
@@ -19,11 +19,11 @@ const Heading = headingLevel;
   <ul role="list" class="svc-track" data-carousel-track>
     {items.map((s, i) => (
       <li class="svc-slide">
-        <a class="svc-card" href={u(`/servicos/${s.id}/`)} data-reveal style={`--d:${(i % 4) * 70}ms`}>
+        <a class="svc-card" href={u(`/servicos/${s.id}/`)}>
           <span class="svc-tile"><ServiceIcon name={s.data.icon} /></span>
           <Heading class="svc-name">{s.data.name}</Heading>
           <p class="svc-desc">{s.data.shortDescription}</p>
-          <span class="svc-more">Saber mais <Icon name="arrow" class="svc-arrow" /></span>
+          <span class="svc-more">Ver o que inclui <Icon name="arrow" class="svc-arrow" /></span>
         </a>
       </li>
     ))}
@@ -148,7 +148,7 @@ const Heading = headingLevel;
     .svc-track::-webkit-scrollbar { display: none; }
     .svc-slide { flex: 0 0 66%; scroll-snap-align: start; }
     .svc-card { padding: var(--space-4); }
-    .svc-desc { -webkit-line-clamp: 2; font-size: 0.88rem; }
+    .svc-desc { -webkit-line-clamp: 2; font-size: 0.9rem; }
     .svc-name { font-size: 1.08rem; }
     .svc-tile { width: 56px; height: 56px; }
     .svc-tile :global(svg) { width: 38px; height: 38px; }
@@ -174,8 +174,8 @@ const Heading = headingLevel;
     .svc-compact .svc-tile { width: 48px; height: 48px; margin-bottom: 0; }
     .svc-compact .svc-tile :global(svg) { width: 34px; height: 34px; }
     .svc-compact .svc-name { font-size: 1.02rem; }
-    .svc-compact .svc-desc { -webkit-line-clamp: 2; font-size: 0.85rem; }
-    .svc-compact .svc-more { padding-top: var(--space-1); font-size: 0.85rem; }
+    .svc-compact .svc-desc { -webkit-line-clamp: 2; font-size: 0.9rem; }
+    .svc-compact .svc-more { padding-top: var(--space-1); font-size: 0.9rem; }
     .svc-compact .svc-progress { display: none; }
   }
 </style>

@@ -228,10 +228,10 @@ const faqs = [
 
     <div class="container pts-more">
       <section class="pts-block" aria-labelledby="ganhar-title">
-        <h2 class="t-h3 pts-block-title" id="ganhar-title" data-reveal>Como funciona</h2>
+        <h2 class="t-h3 pts-block-title" id="ganhar-title">Como funciona</h2>
         <ul role="list" class="pts-how">
           {ganhar.map((g, i) => (
-            <li class="pts-how-card" data-reveal style={`--d:${i * 80}ms`}>
+            <li class="pts-how-card">
               <span class="pts-how-icon"><ServiceIcon name={g.icon} /></span>
               <p class="pts-how-num"><strong class="t-num">{g.n}</strong> <span>{g.t}</span></p>
               <p class="pts-how-text">{g.d}</p>
@@ -241,10 +241,10 @@ const faqs = [
       </section>
 
       <section class="pts-block" aria-labelledby="premios-title">
-        <h2 class="t-h3 pts-block-title" id="premios-title" data-reveal>Prémios</h2>
+        <h2 class="t-h3 pts-block-title" id="premios-title">Prémios</h2>
         <ul role="list" class="pts-prizes">
           {premios.map((p, i) => (
-            <li data-reveal style={`--d:${(i % 4) * 60}ms`}>
+            <li>
               <button type="button" class="pts-prize" data-pontos-prize={i}>
                 <span class="pts-prize-pts t-num">{p.pontos}<small>pts</small></span>
                 <span class="pts-prize-name">{p.nome}</span>
@@ -257,7 +257,7 @@ const faqs = [
       </section>
 
       <section class="pts-block" aria-labelledby="pts-faq-title">
-        <h2 class="t-h3 pts-block-title" id="pts-faq-title" data-reveal>Perguntas</h2>
+        <h2 class="t-h3 pts-block-title" id="pts-faq-title">Perguntas</h2>
         <FaqList faqs={faqs} />
       </section>
     </div>

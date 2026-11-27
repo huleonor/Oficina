@@ -11,7 +11,7 @@ const { title = 'Onde estamos' } = Astro.props;
 ---
 <section class="section section-muted map-section" aria-labelledby="map-title">
   <div class="container">
-    <div class="map-head" data-reveal>
+    <div class="map-head">
       <div class="map-copy">
         <h2 class="t-h2" id="map-title">{title}</h2>
         <p class="t-lead">{business.address.full}</p>
@@ -21,7 +21,7 @@ const { title = 'Onde estamos' } = Astro.props;
         <a class="btn btn-outline-dark" href={business.directionsHref} target="_blank" rel="noopener"><Icon name="pin" class="btn-icon" />Como chegar</a>
       </div>
     </div>
-    <div class="map-frame" data-reveal>
+    <div class="map-frame">
       {mapEmbed ? (
         <Fragment set:html={mapEmbed} />
       ) : (

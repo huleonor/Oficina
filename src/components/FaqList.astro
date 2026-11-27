@@ -9,7 +9,7 @@ const { faqs } = Astro.props;
 ---
 <div class="faq">
   {faqs.map((f, i) => (
-    <details class="faq-item" data-reveal style={`--d:${i * 60}ms`}>
+    <details class="faq-item">
       <summary class="faq-q">
         <span>{f.q}</span>
         <Icon name="chevron" class="faq-icon" />
