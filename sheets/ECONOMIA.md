@@ -34,14 +34,20 @@ A página faz a conta: ao escrever o custo de um prémio, sugere os pontos, e o 
 
 ## Catálogo inicial (a 3%)
 
-| Prémio | Pontos | Custo oficina |
-| --- | --- | --- |
-| Lavagem exterior | 65 | 2 € |
-| Aromatizante | 100 | 3 € |
-| Protetor de para-brisas | 130 | 3,97 € |
-| Check-up rápido | 500 | 15 € |
-| Limpeza interior e exterior | 750 | 22,5 € |
-| Pré-inspeção | 1000 | 30 € |
+A coluna "Valor ao cliente" é o que os pontos valem a 3%. O custo real à oficina é menor, porque nos serviços
+só se paga a mão de obra e os produtos a preço de compra (estimativa com mão de obra a cerca de 20 €/h).
+
+| Prémio | Pontos | Valor ao cliente (3%) | Custo real estimado |
+| --- | --- | --- | --- |
+| Aromatizante | 100 | 3 € | 1 a 1,50 € |
+| Protetor de para-brisas | 300 | 9 € | 4 a 5 € |
+| Check-up rápido (cerca de 20 min) | 500 | 15 € | cerca de 7 € |
+| Pré-inspeção (30 a 40 min) | 1000 | 30 € | cerca de 12 € |
+| Limpeza interior e exterior (1h a 1h30) | 1200 | 36 € | 18 a 20 € |
+
+A limpeza completa vale mais pontos do que a pré-inspeção porque leva mais tempo de trabalho.
+Custo total esperado: cerca de 1,2 a 1,6% da faturação dos clientes que trocam pontos (menos na prática,
+porque nem todos trocam).
 
 Nos prémios que se compram (aromatizante, protetor de para-brisas) preencha o **stock** e o **link de compra**.
 **Evitar no catálogo:** peças por modelo (escovas, filtros, etc.).

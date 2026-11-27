@@ -12,12 +12,6 @@ export type Premio = {
 
 export const premiosDefault: Premio[] = [
   {
-    id: 'lavagem',
-    nome: 'Lavagem exterior',
-    pontos: 65,
-    descricao: 'Lavagem exterior do veículo',
-  },
-  {
     id: 'aromatizante',
     nome: 'Aromatizante',
     pontos: 100,
@@ -26,7 +20,7 @@ export const premiosDefault: Premio[] = [
   {
     id: 'protetor-para-brisas',
     nome: 'Protetor de para-brisas',
-    pontos: 130,
+    pontos: 300,
     descricao: 'Protetor solar para o para-brisas',
   },
   {
@@ -36,15 +30,15 @@ export const premiosDefault: Premio[] = [
     descricao: 'Verificação de níveis, luzes, pneus e bateria',
   },
   {
-    id: 'limpeza-completa',
-    nome: 'Limpeza interior e exterior',
-    pontos: 750,
-    descricao: 'Lavagem exterior e limpeza completa do habitáculo',
-  },
-  {
     id: 'pre-inspecao',
     nome: 'Pré-inspeção',
     pontos: 1000,
     descricao: 'Verificação do carro antes da inspeção periódica',
+  },
+  {
+    id: 'limpeza-completa',
+    nome: 'Limpeza interior e exterior',
+    pontos: 1200,
+    descricao: 'Lavagem exterior e limpeza completa do habitáculo',
   },
 ];
