@@ -17,7 +17,7 @@
   const card = $('[data-pontos-card]');
   const form = $('[data-pontos-form]');
   const field = $('[data-pontos-field]');
-  const input = $('[data-pontos-tel]');
+  const input = $('[data-pontos-codigo]');
   const btn = $('[data-pontos-submit]');
   const erro = $('[data-pontos-erro]');
   const result = $('[data-pontos-result]');
@@ -27,13 +27,6 @@
   const stops = [...root.querySelectorAll('[data-pontos-stop]')];
   const prizes = [...root.querySelectorAll('[data-pontos-prize]')];
   const scroller = $('[data-pontos-scroll]');
-  const pais = $('[data-pontos-pais]');
-  const paisBox = $('[data-country]');
-  const paisBtn = $('[data-country-btn]');
-  const paisPanel = $('[data-country-panel]');
-  const paisSearch = $('[data-country-search]');
-  const paisList = $('[data-country-list]');
-  const paisOpts = paisList ? [...paisList.querySelectorAll('[role="option"]')] : [];
 
   let saldo = null; // null = ainda não consultou
   const tipoLabel = { gasto: 'Serviço na oficina', indicacao: 'Indicação de um amigo', resgate: 'Troca', ajuste: 'Ajuste' };
@@ -118,168 +111,19 @@
 
   stops.forEach((b, i) => b.addEventListener('click', () => mostrarDetalhe(i)));
 
-  /* ---------- Pedir número ---------- */
+  /* ---------- Pedir o código de cliente ---------- */
 
-  // Portugal: 9 algarismos, enviados sem indicativo (como estão na folha).
-  // Outros países: 6 a 12 algarismos, enviados com o indicativo à frente (ex.: 33612345678).
-  const indicativo = () => pais?.value || '351';
-  const ePT = () => indicativo() === '351';
-  const maxDigitos = () => (ePT() ? 9 : 12);
-
+  // O código: 8 letras e algarismos sem os que se confundem (sem I, L, O, 0, 1), escrito ABCD-2345.
+  const LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const limparCodigo = (v) => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
   const formatar = () => {
-    let d = String(input.value || '').replace(/\D/g, '');
-    if (d.startsWith(indicativo()) && d.length > maxDigitos()) d = d.slice(indicativo().length);
-    d = d.slice(0, maxDigitos());
-    input.value = d.replace(/(\d{3})(?=\d)/g, '$1 ').trim();
-  };
-
-  // Número colado ou escrito com indicativo (+33 6…, 0033 6…): escolhe o país e fica só o número.
-  const detetarPais = () => {
-    const raw = String(input.value || '').trim();
-    if (!/^(\+|00)/.test(raw)) return;
-    const d = raw.replace(/\D/g, '').replace(/^00/, '');
-    const opt = [...paisOpts]
-      .sort((a, b) => b.dataset.code.length - a.dataset.code.length)
-      .find((o) => d.startsWith(o.dataset.code) && d.length > o.dataset.code.length + 3);
-    if (!opt) return;
-    input.value = d.slice(opt.dataset.code.length);
-    escolherPais(opt);
+    const c = limparCodigo(input.value);
+    input.value = c.length > 4 ? `${c.slice(0, 4)}-${c.slice(4)}` : c;
   };
 
   input?.addEventListener('input', () => {
-    detetarPais();
     formatar();
     if (!erro.hidden) mostrarErro('');
-  });
-
-  function fecharPais() {
-    if (!paisPanel || paisPanel.hidden) return;
-    paisPanel.hidden = true;
-    paisBox?.classList.remove('is-open');
-    paisBtn?.setAttribute('aria-expanded', 'false');
-    if (paisSearch) paisSearch.value = '';
-    filtrarPaises('');
-  }
-
-  function abrirPais() {
-    if (!paisPanel) return;
-    paisPanel.hidden = false;
-    paisBox?.classList.add('is-open');
-    paisBtn?.setAttribute('aria-expanded', 'true');
-    const sel = paisOpts.find((o) => o.getAttribute('aria-selected') === 'true') || paisOpts[0];
-    paisOpts.forEach((o) => o.classList.toggle('is-active', o === sel));
-    requestAnimationFrame(() => {
-      paisSearch?.focus();
-      sel?.scrollIntoView({ block: 'nearest' });
-    });
-  }
-
-  const semAcentos = (s) =>
-    String(s || '')
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '');
-
-  function filtrarPaises(q) {
-    const needle = semAcentos(String(q || '').trim());
-    let visiveis = 0;
-    paisOpts.forEach((o) => {
-      const nome = semAcentos(o.dataset.nome || '');
-      const code = o.dataset.code || '';
-      const ok =
-        !needle ||
-        nome.includes(needle) ||
-        code.includes(needle.replace(/^\+/, '')) ||
-        (`+${code}`).includes(needle);
-      o.hidden = !ok;
-      if (ok) visiveis += 1;
-    });
-    let empty = paisList?.querySelector('.pts-country-empty');
-    if (!empty && paisList) {
-      empty = document.createElement('li');
-      empty.className = 'pts-country-empty';
-      empty.textContent = 'Nenhum país encontrado.';
-      empty.setAttribute('aria-hidden', 'true');
-      paisList.appendChild(empty);
-    }
-    if (empty) empty.hidden = visiveis > 0;
-  }
-
-  function escolherPais(opt, { focusTel = true } = {}) {
-    if (!opt || !pais) return;
-    const code = opt.dataset.code || '351';
-    const flag = opt.dataset.flag || '';
-    pais.value = code;
-    paisOpts.forEach((o) => o.setAttribute('aria-selected', String(o === opt)));
-    $('[data-pontos-flag]').textContent = flag;
-    $('[data-pontos-code]').textContent = `+${code}`;
-    input.placeholder = ePT() ? '912 345 678' : 'Número sem o indicativo';
-    formatar();
-    fecharPais();
-    if (!reduce && paisBox) {
-      paisBox.classList.remove('bump');
-      void paisBox.offsetWidth;
-      paisBox.classList.add('bump');
-    }
-    if (focusTel) input?.focus();
-  }
-
-  paisBtn?.addEventListener('click', () => {
-    if (paisPanel?.hidden) abrirPais();
-    else fecharPais();
-  });
-
-  paisSearch?.addEventListener('input', () => filtrarPaises(paisSearch.value));
-
-  paisOpts.forEach((o) => {
-    o.addEventListener('click', () => escolherPais(o));
-  });
-
-  document.addEventListener('pointerdown', (ev) => {
-    if (!paisBox || paisPanel?.hidden) return;
-    if (!paisBox.contains(ev.target)) fecharPais();
-  });
-
-  document.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape' && paisBox?.classList.contains('is-open')) {
-      ev.preventDefault();
-      fecharPais();
-      paisBtn?.focus();
-    }
-  });
-
-  paisSearch?.addEventListener('keydown', (ev) => {
-    const vis = paisOpts.filter((o) => !o.hidden);
-    const cur = vis.findIndex((o) => o.classList.contains('is-active'));
-    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
-      ev.preventDefault();
-      if (!vis.length) return;
-      const next = ev.key === 'ArrowDown'
-        ? vis[(cur + 1 + vis.length) % vis.length]
-        : vis[(cur - 1 + vis.length) % vis.length];
-      paisOpts.forEach((o) => o.classList.toggle('is-active', o === next));
-      next.scrollIntoView({ block: 'nearest' });
-    } else if (ev.key === 'Enter') {
-      ev.preventDefault();
-      const pick = vis.find((o) => o.classList.contains('is-active')) || vis[0];
-      if (pick) escolherPais(pick);
-    }
-  });
-
-  // Aceita colar "+33 6 12 34 56 78": escolhe o país pelo indicativo, se estiver na lista.
-  input?.addEventListener('paste', (ev) => {
-    const txt = (ev.clipboardData || window.clipboardData)?.getData('text') || '';
-    if (!pais || !/^\s*(\+|00)/.test(txt)) return;
-    const d = txt.replace(/\D/g, '').replace(/^00/, '');
-    const codes = paisOpts.map((o) => o.dataset.code).filter(Boolean).sort((a, b) => b.length - a.length);
-    const match = codes.find((c) => d.startsWith(c));
-    if (!match) return;
-    ev.preventDefault();
-    const opt = paisOpts.find((o) => o.dataset.code === match);
-    escolherPais(opt, { focusTel: false });
-    input.value = d.slice(match.length);
-    formatar();
-    input.focus();
   });
 
   function mostrarErro(msg) {
@@ -377,7 +221,7 @@
     input.focus();
   }
 
-  async function consultar(tel) {
+  async function consultar(codigo) {
     if (!api) { mostrarErro('A consulta ainda não está disponível. Ligue para a oficina.'); return; }
     btn.disabled = true;
     btn.classList.add('is-loading');
@@ -385,19 +229,20 @@
       let data;
       if (api === 'mock') {
         await new Promise((r) => setTimeout(r, 400));
-        data = mockDb[tel] || { ok: false, erro: 'nao_encontrado' };
+        data = mockDb[codigo] || { ok: false, erro: 'nao_encontrado' };
       } else {
         const res = await fetch(api, {
           method: 'POST',
           redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ telemovel: tel }),
+          body: JSON.stringify({ codigo }),
         });
         data = await res.json();
       }
       if (!data || data.ok === false) {
-        if (data && data.erro === 'nao_encontrado') mostrarErro('Não encontrámos este número. Confirme-o ou fale connosco na oficina.');
-        else if (data && data.erro === 'telemovel_invalido') mostrarErro('Confirme o número e o país.');
+        if (data && data.erro === 'nao_encontrado') mostrarErro('Não encontrámos este código. Confirme-o ou peça-o na oficina.');
+        else if (data && data.erro === 'codigo_invalido') mostrarErro('O código tem 8 letras e algarismos, como ABCD-2345.');
+        else if (data && data.erro === 'muitas_tentativas') mostrarErro('Muitas tentativas seguidas. Espere um minuto e tente de novo.');
         else mostrarErro('Não foi possível consultar agora. Tente daqui a pouco.');
         return;
       }
@@ -410,17 +255,29 @@
     }
   }
 
-  form?.addEventListener('submit', (ev) => {
-    ev.preventDefault();
-    const d = String(input.value || '').replace(/\D/g, '');
-    if (ePT() ? d.length !== 9 : d.length < 6 || d.length > 12) {
-      mostrarErro(ePT() ? 'O número deve ter 9 algarismos.' : 'Confirme o número (sem o indicativo).');
+  const pedir = (c) => {
+    if (c.length !== 8 || [...c].some((x) => !LETRAS.includes(x))) {
+      mostrarErro('O código tem 8 letras e algarismos, como ABCD-2345.');
       input.focus();
       return;
     }
     mostrarErro('');
-    consultar(ePT() ? d : indicativo() + d);
+    consultar(c);
+  };
+
+  form?.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    pedir(limparCodigo(input.value));
   });
+
+  // O link da oficina traz o código (/pontos/?c=ABCD2345): abre logo o saldo e tira-o da barra de endereço.
+  const doLink = limparCodigo(new URLSearchParams(location.search).get('c'));
+  if (doLink && input) {
+    history.replaceState(null, '', location.pathname + location.hash);
+    input.value = doLink;
+    formatar();
+    pedir(doLink);
+  }
 
   $('[data-pontos-reset]')?.addEventListener('click', voltar);
 })();

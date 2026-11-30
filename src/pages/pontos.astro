@@ -1,5 +1,5 @@
 ---
-// Consulta de pontos: um cartão compacto. Em cima pede o número (ou mostra o saldo);
+// Consulta de pontos: um cartão compacto. Em cima pede o código de cliente (ou mostra o saldo);
 // em baixo, sempre visível, a barra de recompensas, que enche quando há saldo.
 // A página só consulta; resgates fazem-se na oficina. Dados via Apps Script (ver sheets/README.md).
 import Base from '../layouts/Base.astro';
@@ -20,68 +20,6 @@ const pontosApi = (import.meta.env.PUBLIC_PONTOS_API || 'mock').trim();
 const premios = [...premiosDefault].sort((a, b) => a.pontos - b.pontos);
 const mockJson = pontosApi === 'mock' ? JSON.stringify(pontosMock) : '';
 
-// Indicativos: frequentes da oficina primeiro; depois o resto por nome.
-const paises = [
-  { code: '351', flag: '🇵🇹', nome: 'Portugal' },
-  { code: '33', flag: '🇫🇷', nome: 'França' },
-  { code: '41', flag: '🇨🇭', nome: 'Suíça' },
-  { code: '352', flag: '🇱🇺', nome: 'Luxemburgo' },
-  { code: '34', flag: '🇪🇸', nome: 'Espanha' },
-  { code: '49', flag: '🇩🇪', nome: 'Alemanha' },
-  { code: '44', flag: '🇬🇧', nome: 'Reino Unido' },
-  { code: '32', flag: '🇧🇪', nome: 'Bélgica' },
-  { code: '31', flag: '🇳🇱', nome: 'Países Baixos' },
-  { code: '39', flag: '🇮🇹', nome: 'Itália' },
-  { code: '55', flag: '🇧🇷', nome: 'Brasil' },
-  { code: '244', flag: '🇦🇴', nome: 'Angola' },
-  { code: '238', flag: '🇨🇻', nome: 'Cabo Verde' },
-  { code: '258', flag: '🇲🇿', nome: 'Moçambique' },
-  { code: '245', flag: '🇬🇼', nome: 'Guiné-Bissau' },
-  { code: '239', flag: '🇸🇹', nome: 'São Tomé e Príncipe' },
-  { code: '670', flag: '🇹🇱', nome: 'Timor-Leste' },
-  { code: '1', flag: '🇺🇸', nome: 'EUA / Canadá' },
-  { code: '213', flag: '🇩🇿', nome: 'Argélia' },
-  { code: '54', flag: '🇦🇷', nome: 'Argentina' },
-  { code: '61', flag: '🇦🇺', nome: 'Austrália' },
-  { code: '43', flag: '🇦🇹', nome: 'Áustria' },
-  { code: '359', flag: '🇧🇬', nome: 'Bulgária' },
-  { code: '56', flag: '🇨🇱', nome: 'Chile' },
-  { code: '86', flag: '🇨🇳', nome: 'China' },
-  { code: '57', flag: '🇨🇴', nome: 'Colômbia' },
-  { code: '385', flag: '🇭🇷', nome: 'Croácia' },
-  { code: '45', flag: '🇩🇰', nome: 'Dinamarca' },
-  { code: '971', flag: '🇦🇪', nome: 'Emirados Árabes' },
-  { code: '372', flag: '🇪🇪', nome: 'Estónia' },
-  { code: '358', flag: '🇫🇮', nome: 'Finlândia' },
-  { code: '30', flag: '🇬🇷', nome: 'Grécia' },
-  { code: '36', flag: '🇭🇺', nome: 'Hungria' },
-  { code: '91', flag: '🇮🇳', nome: 'Índia' },
-  { code: '353', flag: '🇮🇪', nome: 'Irlanda' },
-  { code: '354', flag: '🇮🇸', nome: 'Islândia' },
-  { code: '972', flag: '🇮🇱', nome: 'Israel' },
-  { code: '81', flag: '🇯🇵', nome: 'Japão' },
-  { code: '371', flag: '🇱🇻', nome: 'Letónia' },
-  { code: '370', flag: '🇱🇹', nome: 'Lituânia' },
-  { code: '356', flag: '🇲🇹', nome: 'Malta' },
-  { code: '212', flag: '🇲🇦', nome: 'Marrocos' },
-  { code: '52', flag: '🇲🇽', nome: 'México' },
-  { code: '47', flag: '🇳🇴', nome: 'Noruega' },
-  { code: '64', flag: '🇳🇿', nome: 'Nova Zelândia' },
-  { code: '51', flag: '🇵🇪', nome: 'Peru' },
-  { code: '48', flag: '🇵🇱', nome: 'Polónia' },
-  { code: '420', flag: '🇨🇿', nome: 'República Checa' },
-  { code: '40', flag: '🇷🇴', nome: 'Roménia' },
-  { code: '221', flag: '🇸🇳', nome: 'Senegal' },
-  { code: '421', flag: '🇸🇰', nome: 'Eslováquia' },
-  { code: '386', flag: '🇸🇮', nome: 'Eslovénia' },
-  { code: '27', flag: '🇿🇦', nome: 'África do Sul' },
-  { code: '46', flag: '🇸🇪', nome: 'Suécia' },
-  { code: '216', flag: '🇹🇳', nome: 'Tunísia' },
-  { code: '90', flag: '🇹🇷', nome: 'Turquia' },
-  { code: '380', flag: '🇺🇦', nome: 'Ucrânia' },
-  { code: '598', flag: '🇺🇾', nome: 'Uruguai' },
-  { code: '58', flag: '🇻🇪', nome: 'Venezuela' },
-];
 
 const ganhar = [
   { n: '1 €', t: '= 1 ponto', d: 'Cada euro gasto num serviço na oficina soma um ponto ao seu saldo.', icon: 'oil' },
@@ -92,12 +30,13 @@ const ganhar = [
 const faqs = [
   { q: 'Como ganho pontos?', a: 'Por cada euro gasto num serviço na oficina ganha um ponto. Também ganha 300 pontos por cada amigo que trouxer, quando ele fizer o primeiro serviço.' },
   { q: 'Posso trocar os pontos pelo site?', a: 'Não. O site serve só para consultar. A troca faz-se na oficina, ou combine por telefone para o 934 514 368.' },
-  { q: 'O meu número não aparece. O que faço?', a: 'Confirme o número e o país. Se continuar a não aparecer, fale connosco na oficina para o registarmos.' },
+  { q: 'Onde está o meu código?', a: 'Damos-lhe o código de cliente na oficina, com um link que abre os seus pontos sem escrever nada. Se o perdeu, peça-o na oficina.' },
+  { q: 'Porque é um código e não o telemóvel?', a: 'O código é só seu e não se adivinha. Assim mais ninguém vê os seus pontos, mesmo que saiba o seu número.' },
 ];
 ---
 <Base
   title="Os seus pontos | INOVACAR, Aveiro"
-  description="Consulte o saldo de pontos INOVACAR com o seu telemóvel. 1 euro gasto = 1 ponto. Troque os pontos na oficina."
+  description="Consulte o saldo de pontos INOVACAR com o seu código de cliente. 1 euro gasto = 1 ponto. Troque os pontos na oficina."
   schema={[breadcrumbSchema(Astro.site!, crumbs), faqSchema(faqs)]}
 >
   <section class="pts-page" data-pontos data-api={pontosApi} data-mock={mockJson} data-premios={JSON.stringify(premios)}>
@@ -108,60 +47,24 @@ const faqs = [
       </header>
 
       <div class="pts-card" data-pontos-card data-state="ask">
-        <!-- Pedir o número -->
+        <!-- Pedir o código de cliente -->
         <form class="pts-ask" data-pontos-form novalidate>
-          <label class="pts-label" for="pontos-tel">O seu telemóvel</label>
+          <label class="pts-label" for="pontos-codigo">O seu código de cliente</label>
           <div class="pts-field" data-pontos-field>
-            <div class="pts-country" data-country>
-              <input type="hidden" data-pontos-pais value="351" />
-              <button
-                type="button"
-                class="pts-country-btn"
-                data-country-btn
-                aria-label="País do número"
-                aria-haspopup="listbox"
-                aria-expanded="false"
-                aria-controls="pts-country-list"
-              >
-                <span class="pts-country-face t-num" aria-hidden="true">
-                  <span data-pontos-flag>🇵🇹</span>
-                  <span data-pontos-code>+351</span>
-                </span>
-                <svg class="pts-country-chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-              </button>
-              <div class="pts-country-panel" data-country-panel hidden>
-                <label class="pts-country-search-wrap">
-                  <span class="visually-hidden">Procurar país</span>
-                  <input
-                    type="search"
-                    class="pts-country-search"
-                    data-country-search
-                    placeholder="Procurar país ou indicativo…"
-                    autocomplete="off"
-                  />
-                </label>
-                <ul class="pts-country-list" id="pts-country-list" role="listbox" aria-label="Países" data-country-list>
-                  {paises.map((c) => (
-                    <li role="option" tabindex="-1" data-code={c.code} data-flag={c.flag} data-nome={c.nome} aria-selected={c.code === '351' ? 'true' : 'false'}>
-                      <span class="pts-country-opt-flag" aria-hidden="true">{c.flag}</span>
-                      <span class="pts-country-opt-name">{c.nome}</span>
-                      <span class="pts-country-opt-code t-num">+{c.code}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
             <input
-              id="pontos-tel"
-              class="pts-input t-num"
-              type="tel"
-              name="telemovel"
-              inputmode="tel"
-              autocomplete="tel-national"
-              placeholder="912 345 678"
+              id="pontos-codigo"
+              class="pts-input pts-codigo t-num"
+              type="text"
+              name="codigo"
+              autocomplete="off"
+              autocapitalize="characters"
+              autocorrect="off"
+              spellcheck="false"
+              maxlength="9"
+              placeholder="ABCD-2345"
               required
-              aria-describedby="pontos-erro"
-              data-pontos-tel
+              aria-describedby="pontos-erro pontos-ajuda"
+              data-pontos-codigo
             />
             <button class="pts-go" type="submit" data-pontos-submit aria-label="Ver os meus pontos">
               <Icon name="arrow" class="pts-go-icon" />
@@ -169,13 +72,14 @@ const faqs = [
             </button>
           </div>
           <p class="pts-error" id="pontos-erro" data-pontos-erro role="alert" hidden></p>
+          <p class="pts-help" id="pontos-ajuda">Peça-o na oficina, ou abra o link que lhe enviámos.</p>
         </form>
 
         <!-- Saldo -->
         <div class="pts-result" data-pontos-result hidden>
           <div class="pts-result-head">
             <p class="pts-hello" data-pontos-hello tabindex="-1"></p>
-            <button class="pts-reset" type="button" data-pontos-reset>Outro número</button>
+            <button class="pts-reset" type="button" data-pontos-reset>Outro código</button>
           </div>
           <p class="pts-balance t-num" aria-live="polite">
             <span class="pts-balance-num" data-pontos-saldo>0</span>
@@ -294,7 +198,7 @@ const faqs = [
     overflow: hidden;
   }
 
-  /* Pedir número */
+  /* Pedir o código */
   .pts-ask { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
   .pts-label { font-family: var(--font-display); font-weight: 600; font-size: 1.2rem; }
   .pts-field {
@@ -309,115 +213,17 @@ const faqs = [
   .pts-field:focus-within { border-color: var(--brand-turquoise); box-shadow: 0 0 0 4px rgba(54, 179, 175, 0.18); }
   .pts-field.is-invalid { border-color: #b42318; }
   .pts-field.shake { animation: pts-shake 340ms var(--ease); }
+  .pts-codigo { text-transform: uppercase; letter-spacing: 0.12em; }
+  .pts-codigo::placeholder { letter-spacing: 0.12em; }
+  .pts-help { font-size: 0.9rem; color: var(--ink-muted, #6b7084); margin: 0; }
   @keyframes pts-shake {
     20% { transform: translateX(-8px); }
     45% { transform: translateX(6px); }
     70% { transform: translateX(-3px); }
     100% { transform: none; }
   }
-  /* Seletor de país custom (lista + pesquisa — sem <select> nativo). */
-  .pts-country {
-    position: relative;
-    display: flex;
-    align-items: stretch;
-    flex: none;
-    align-self: stretch;
-    margin-left: -6px;
-    color: var(--ink-soft);
-    font-weight: 600;
-  }
-  .pts-country-btn {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    height: 100%;
-    padding: 8px 8px 8px 6px;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-    border-radius: var(--radius-m);
-  }
-  .pts-country-btn:hover,
-  .pts-country.is-open .pts-country-btn { background: var(--surface-muted); color: var(--ink); }
-  .pts-country-btn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--brand-turquoise); }
-  .pts-country-face { white-space: nowrap; font-size: 1.05rem; display: inline-flex; align-items: center; gap: 4px; }
-  .pts-country-chev { transition: transform var(--dur-standard) var(--ease); flex: none; }
-  .pts-country.is-open .pts-country-chev { transform: rotate(180deg); }
-  .pts-country.bump .pts-country-face { animation: pts-bump 260ms var(--ease-out); }
   @keyframes pts-bump { 40% { transform: scale(1.12); } }
 
-  .pts-country-panel {
-    position: absolute;
-    top: calc(100% + 8px);
-    left: 0;
-    z-index: 30;
-    width: min(320px, calc(100vw - 2 * var(--gutter)));
-    padding: 8px;
-    border-radius: var(--radius-l);
-    background: var(--surface-white);
-    border: 1px solid var(--line);
-    box-shadow: 0 18px 40px -16px rgba(38, 41, 60, 0.45);
-  }
-  .pts-country-search-wrap { display: block; margin-bottom: 6px; }
-  .pts-country-search {
-    width: 100%;
-    padding: 10px 12px;
-    border: 1.5px solid var(--line);
-    border-radius: var(--radius-m);
-    font: inherit;
-    font-size: 16px;
-    font-weight: 500;
-    color: var(--ink);
-    background: var(--surface-muted);
-  }
-  .pts-country-search:focus {
-    outline: none;
-    border-color: var(--brand-turquoise);
-    box-shadow: 0 0 0 3px rgba(54, 179, 175, 0.2);
-    background: var(--surface-white);
-  }
-  .pts-country-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    max-height: 260px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-  .pts-country-list [role='option'] {
-    display: grid;
-    grid-template-columns: 1.6rem 1fr auto;
-    align-items: center;
-    gap: 10px;
-    padding: 10px;
-    border-radius: var(--radius-m);
-    cursor: pointer;
-    font-size: 0.95rem;
-    font-weight: 500;
-    color: var(--ink);
-  }
-  .pts-country-list [role='option']:hover,
-  .pts-country-list [role='option'].is-active {
-    background: rgba(54, 179, 175, 0.14);
-  }
-  .pts-country-list [role='option'][aria-selected='true'] {
-    background: rgba(54, 179, 175, 0.22);
-    font-weight: 600;
-  }
-  .pts-country-opt-flag { font-size: 1.15rem; line-height: 1; }
-  .pts-country-opt-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .pts-country-opt-code { color: var(--ink-soft); font-weight: 600; font-size: 0.88rem; }
-  .pts-country-list [hidden] { display: none !important; }
-  .pts-country-empty {
-    padding: 14px 10px;
-    color: var(--ink-soft);
-    font-size: 0.9rem;
-    text-align: center;
-    font-weight: 500;
-  }
   .pts-input {
     flex: 1;
     min-width: 0;
@@ -670,7 +476,6 @@ const faqs = [
     .pts-dot-pts { font-size: 0.82rem; padding: 4px 6px; }
     .pts-dot-mark { width: 18px; height: 18px; margin-bottom: 8px; }
     .pts-detail { padding: 10px 12px; font-size: 0.95rem; }
-    .pts-country-face { font-size: 0.98rem; }
     .pts-more { gap: var(--space-6); margin-top: var(--space-6); padding: 0; }
     .pts-block-title { padding-inline: var(--gutter) var(--gutter-r); }
     .pts-block .faq { margin-inline: var(--gutter) var(--gutter-r); }
