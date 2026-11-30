@@ -1,8 +1,9 @@
 // Dados de teste locais (PUBLIC_PONTOS_API=mock). Espelha sheets/modelo-*.csv.
 // Saldos: Ana 700 · Bruno 120 · Carla 80  (1€=1pt, indicação=300, resgate lavagem=-100)
+// A chave é o código de cliente (sem o hífen): no site escreve-se ANAS-7K2M, ou /pontos/?c=ANAS7K2M.
 
 export const pontosMock = {
-  '934000001': {
+  ANAS7K2M: {
     ok: true as const,
     nome: 'Ana',
     saldo: 700,
@@ -13,7 +14,7 @@ export const pontosMock = {
     ],
     premios: null as null, // usa os do HTML / API default
   },
-  '934000002': {
+  BRUN4QX9: {
     ok: true as const,
     nome: 'Bruno',
     saldo: 120,
@@ -22,7 +23,7 @@ export const pontosMock = {
     ],
     premios: null,
   },
-  '934000003': {
+  CARZ8HTW: {
     ok: true as const,
     nome: 'Carla',
     saldo: 80,

@@ -29,7 +29,7 @@ npm run images     # gerar as imagens do site a partir de inovacar-assets/
 
 ### Programa de pontos
 
-Página pública em `/pontos/`: o cliente consulta saldo e histórico com o telemóvel.
+Página pública em `/pontos/`: o cliente consulta saldo e histórico com o seu **código de cliente** (ou o link que a oficina lhe envia).
 A oficina gere clientes, gastos, indicações e resgates num **Google Sheet**;
 o site fala com um Apps Script Web App (nunca com a folha em público).
 

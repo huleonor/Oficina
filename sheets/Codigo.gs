@@ -1,7 +1,10 @@
 /**
  * INOVACAR: um só script para a sheet «INOVACAR Pontos».
  *
- *   1. Site público (/pontos/): POST { telemovel } devolve o saldo, o histórico e os prémios.
+ *   1. Site público (/pontos/): POST { codigo } devolve o saldo, o histórico e os prémios.
+ *      Cada cliente tem um código só dele (coluna «codigo» da Gestão Clientes, ex.: ABCD2345),
+ *      gerado sozinho; o link /pontos/?c=CÓDIGO abre os pontos sem escrever nada. O telemóvel
+ *      já não serve para consultar (qualquer pessoa que o soubesse via os pontos).
  *   2. Gestão da oficina (/gestao/): POST { action, pin, ... } lê e grava carros, clientes,
  *      tempos, pontos e prémios. Precisa do PIN (menu INOVACAR > Definir PIN da gestão).
  *
@@ -16,10 +19,14 @@
 
 var SPREADSHEET_ID = '1Y4kAFBR1wPxucrGMxHn6jyOFDQi50SGtrAhb7XHWlFs';
 var FOLHA = 'Pontos';
-var COLS = ['telemovel', 'nome', 'pontos'];
+var COLS = ['telemovel', 'nome', 'pontos', 'codigo', 'link'];
+// A página pública dos pontos: o link de cada cliente é este endereço com ?c=CÓDIGO.
+var SITE_PONTOS = 'https://huleonor.github.io/Oficina/pontos/';
+// Os códigos: 8 letras e algarismos, sem os que se confundem ao ler ou ditar (I, L, O, 0, 1).
+var LETRAS_CODIGO = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 var TABELAS = {
-  clientes: { aba: 'Gestão Clientes', campos: ['id', 'nome', 'telemovel', 'email', 'nif', 'notas', 'criado_em'] },
+  clientes: { aba: 'Gestão Clientes', campos: ['id', 'nome', 'telemovel', 'email', 'nif', 'notas', 'criado_em', 'codigo'] },
   carros: { aba: 'Gestão Carros', campos: ['id', 'cliente_id', 'matricula', 'marca', 'modelo', 'ano', 'km', 'notas', 'criado_em'] },
   trabalhos: {
     aba: 'Gestão Trabalhos',
@@ -75,7 +82,73 @@ function onOpen() {
     .addItem('Definir PIN da gestão', 'definirPin')
     .addItem('Preparar abas da gestão', 'prepararGestao')
     .addItem('Atualizar a aba Pontos', 'sincronizarPontos')
+    .addItem('Gerar códigos dos clientes', 'gerarCodigos')
+    .addItem('Ver o código do cliente selecionado', 'verCodigo')
     .addToUi();
+  try { garantirCodigos_(); } catch (err) {}
+}
+
+// ------------------------------------------------------------------ códigos de cliente
+
+function formatarCodigo_(c) { return c ? c.slice(0, 4) + '-' + c.slice(4) : ''; }
+function limparCodigo_(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+function linkPontos_(c) { return c ? SITE_PONTOS + '?c=' + c : ''; }
+
+/** Um código novo, ao acaso (do gerador de UUID do Google), que ainda não esteja em uso. */
+function novoCodigo_(usados) {
+  for (var tentativa = 0; tentativa < 50; tentativa++) {
+    var hex = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
+    var c = '';
+    for (var i = 0; c.length < 8 && i + 1 < hex.length; i += 2) {
+      var b = parseInt(hex.substr(i, 2), 16);
+      if (b < 248) c += LETRAS_CODIGO.charAt(b % LETRAS_CODIGO.length); // 248 = 8 × 31: sem enviesar
+    }
+    if (c.length === 8 && !usados[c]) return c;
+  }
+  throw new Error('Não foi possível gerar um código.');
+}
+
+/** Dá um código a cada cliente da gestão que ainda não tem. Devolve quantos gerou. */
+function garantirCodigos_() {
+  var sh = aba_('clientes');
+  var cab = cabecalho_(sh);
+  var colId = cab.indexOf('id'), colCod = cab.indexOf('codigo');
+  var n = sh.getLastRow() - 1;
+  if (n < 1 || colId < 0 || colCod < 0) return 0;
+  var ids = sh.getRange(2, colId + 1, n, 1).getValues();
+  var cods = sh.getRange(2, colCod + 1, n, 1).getValues();
+  var usados = {};
+  cods.forEach(function (l) { var c = limparCodigo_(l[0]); if (c) usados[c] = true; });
+  var novos = 0;
+  for (var i = 0; i < n; i++) {
+    if (!String(ids[i][0]).trim() || limparCodigo_(cods[i][0])) continue;
+    var c = novoCodigo_(usados);
+    usados[c] = true;
+    cods[i][0] = c;
+    novos++;
+  }
+  if (novos) sh.getRange(2, colCod + 1, n, 1).setNumberFormat('@').setValues(cods);
+  return novos;
+}
+
+function gerarCodigos() {
+  var novos = garantirCodigos_();
+  sincronizarPontos();
+  SpreadsheetApp.getUi().alert(novos ? novos + ' códigos novos. Estão na aba Pontos, com o link de cada cliente.' : 'Todos os clientes já têm código.');
+}
+
+/** Na Gestão Clientes ou na aba Pontos: mostra o código e o link do cliente da linha selecionada. */
+function verCodigo() {
+  var ui = SpreadsheetApp.getUi();
+  var sh = SpreadsheetApp.getActiveSheet();
+  var linha = sh.getActiveRange().getRow();
+  var cab = sh.getName() === FOLHA ? sh.getRange(2, 1, 1, sh.getLastColumn()).getValues()[0].map(String) : cabecalho_(sh);
+  var colCod = cab.indexOf('codigo'), colNome = cab.indexOf('nome');
+  if (colCod < 0 || linha < 2) { ui.alert('Selecione a linha de um cliente na aba Gestão Clientes ou Pontos.'); return; }
+  var c = limparCodigo_(sh.getRange(linha, colCod + 1).getValue());
+  if (!c) { ui.alert('Este cliente ainda não tem código: use INOVACAR > Gerar códigos dos clientes.'); return; }
+  var nome = colNome >= 0 ? String(sh.getRange(linha, colNome + 1).getValue()) : '';
+  ui.alert('Código de ' + (nome || 'cliente'), formatarCodigo_(c) + '\n\n' + linkPontos_(c) + '\n\nEnvie o link ao cliente: abre os pontos dele sem escrever nada.', ui.ButtonSet.OK);
 }
 
 function definirPin() {
@@ -96,39 +169,35 @@ function prepararGestao() {
 // ------------------------------------------------------------------ site público (pontos)
 
 function pontosPublico_(body) {
-  var tel = normalizarTel_(body.telemovel || '');
-  if (!tel || tel.length < 9) return { ok: false, erro: 'telemovel_invalido' };
+  var codigo = limparCodigo_(body.codigo);
+  if (codigo.length !== 8) return { ok: false, erro: 'codigo_invalido' };
+
+  // Travão: mais de 30 códigos errados num minuto (de quem quer que seja) fecha a consulta 1 minuto.
+  var cache = CacheService.getScriptCache();
+  var falhas = Number(cache.get('falhas') || 0);
+  if (falhas > 30) return { ok: false, erro: 'muitas_tentativas' };
+
+  var cliente = linhas_('clientes').filter(function (c) { return limparCodigo_(c.codigo) === codigo; })[0];
+  if (!cliente) {
+    cache.put('falhas', String(falhas + 1), 60);
+    return { ok: false, erro: 'nao_encontrado' };
+  }
 
   var premios = linhas_('premios')
     .filter(function (p) { return ativo_(p.ativo) && num_(p.pontos) > 0; })
     .map(function (p) { return { id: p.id, nome: p.nome, pontos: num_(p.pontos), descricao: p.descricao || '' }; });
-
-  var cliente = linhas_('clientes').filter(function (c) { return normalizarTel_(c.telemovel) === tel; })[0];
-  if (cliente) {
-    var movs = linhas_('movimentos').filter(function (m) { return m.cliente_id === cliente.id; });
-    var saldo = movs.reduce(function (s, m) { return s + num_(m.pontos); }, 0);
-    movs.sort(function (a, b) { return String(b.data).localeCompare(String(a.data)); });
-    return {
-      ok: true,
-      nome: primeiroNome_(cliente.nome),
-      saldo: Math.max(0, saldo),
-      movimentos: movs.slice(0, 20).map(function (m) {
-        return { data: String(m.data).slice(0, 10), tipo: m.tipo, pontos: num_(m.pontos), nota: notaPublica_(m) };
-      }),
-      premios: premios.length ? premios : null,
-      regras: { pontosAMao: false },
-    };
-  }
-
-  var antigo = acharCliente_(folha_(), tel);
-  if (!antigo) return { ok: false, erro: 'nao_encontrado' };
+  var movs = linhas_('movimentos').filter(function (m) { return m.cliente_id === cliente.id; });
+  var saldo = movs.reduce(function (s, m) { return s + num_(m.pontos); }, 0);
+  movs.sort(function (a, b) { return String(b.data).localeCompare(String(a.data)); });
   return {
     ok: true,
-    nome: primeiroNome_(antigo.nome),
-    saldo: Number(antigo.pontos) || 0,
-    movimentos: [],
+    nome: primeiroNome_(cliente.nome),
+    saldo: Math.max(0, saldo),
+    movimentos: movs.slice(0, 20).map(function (m) {
+      return { data: String(m.data).slice(0, 10), tipo: m.tipo, pontos: num_(m.pontos), nota: notaPublica_(m) };
+    }),
     premios: premios.length ? premios : null,
-    regras: { pontosAMao: true },
+    regras: { pontosAMao: false },
   };
 }
 
@@ -212,33 +281,22 @@ function gravar_(operacoes) {
   }
 }
 
-/** A aba Pontos (lida pelo site público) com o saldo de cada cliente da gestão que tem telemóvel. */
+/** A aba Pontos: o saldo de cada cliente da gestão, com o código e o link para lhe enviar. */
 function sincronizarPontos() {
+  garantirCodigos_();
   var saldo = {};
   linhas_('movimentos').forEach(function (m) { saldo[m.cliente_id] = (saldo[m.cliente_id] || 0) + num_(m.pontos); });
-  var daGestao = {};
-  linhas_('clientes').forEach(function (c) {
-    var tel = normalizarTel_(c.telemovel);
-    if (tel.length >= 9) daGestao[tel] = [tel, c.nome, Math.max(0, saldo[c.id] || 0)];
-  });
+  var linhas = linhas_('clientes').map(function (c) {
+    var cod = limparCodigo_(c.codigo);
+    return [normalizarTel_(c.telemovel), c.nome || '', String(Math.max(0, saldo[c.id] || 0)), formatarCodigo_(cod), linkPontos_(cod)];
+  }).sort(function (a, b) { return String(a[1]).localeCompare(String(b[1]), 'pt'); });
 
   var sh = folha_();
   var ultima = sh.getLastRow();
-  var antigas = ultima >= 3 ? sh.getRange(3, 1, ultima - 2, 3).getValues() : [];
-  var linhas = [];
-  antigas.forEach(function (l) {
-    var tel = normalizarTel_(l[0]);
-    if (tel.length < 9) return; // notas de teste e linhas vazias
-    if (daGestao[tel]) { linhas.push(daGestao[tel]); delete daGestao[tel]; } else linhas.push([tel, l[1], l[2]]);
-  });
-  Object.keys(daGestao).forEach(function (t) { linhas.push(daGestao[t]); });
-
-  sh.getRange('A1').setValue('PONTOS (atualizados pela página de gestão; não editar à mão)');
-  sh.getRange(2, 1, 1, COLS.length).setValues([COLS]);
-  if (ultima >= 3) sh.getRange(3, 1, ultima - 2, Math.max(sh.getLastColumn(), 3)).clearContent();
-  if (linhas.length) sh.getRange(3, 1, linhas.length, 3).setNumberFormat('@').setValues(linhas.map(function (l) {
-    return [String(l[0]), String(l[1] || ''), String(l[2])];
-  }));
+  sh.getRange('A1').setValue('PONTOS (atualizados sozinhos a partir da gestão; não editar à mão). Envie a cada cliente o link dele.');
+  sh.getRange(2, 1, 1, COLS.length).setValues([COLS]).setFontWeight('bold');
+  if (ultima >= 3) sh.getRange(3, 1, ultima - 2, Math.max(sh.getLastColumn(), COLS.length)).clearContent();
+  if (linhas.length) sh.getRange(3, 1, linhas.length, COLS.length).setNumberFormat('@').setValues(linhas);
 }
 
 // ------------------------------------------------------------------ abas
@@ -319,7 +377,7 @@ function acharLinha_(sh, colId, id) {
   return 0;
 }
 
-// ------------------------------------------------------------------ aba Pontos (antiga, ainda lida pelo site)
+// ------------------------------------------------------------------ aba Pontos (resumo para a oficina)
 
 function folha_() {
   var ss = ss_();
@@ -329,17 +387,6 @@ function folha_() {
     sh.getRange(2, 1, 1, COLS.length).setValues([COLS]).setFontWeight('bold');
   }
   return sh;
-}
-
-function acharCliente_(sh, tel) {
-  var last = Math.max(sh.getLastRow(), 2);
-  var valores = sh.getRange(3, 1, last, COLS.length).getValues();
-  for (var i = 0; i < valores.length; i++) {
-    var rowTel = normalizarTel_(valores[i][0]);
-    if (!rowTel) continue;
-    if (rowTel === tel) return { telemovel: rowTel, nome: String(valores[i][1] || ''), pontos: valores[i][2] };
-  }
-  return null;
 }
 
 function normalizarTel_(v) {

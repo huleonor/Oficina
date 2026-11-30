@@ -10,7 +10,7 @@ Uma folha: **Pontos**. Uma tabela:
 
 ## Site
 
-O cliente mete o telemóvel → vê o saldo (coluna pontos).
+(Antigo: hoje o cliente consulta com o código de cliente, ver README.md.)
 
 ## Menu
 
