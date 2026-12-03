@@ -18,12 +18,6 @@ export const premiosDefault: Premio[] = [
     descricao: 'Aromatizante para o habitáculo',
   },
   {
-    id: 'protetor-para-brisas',
-    nome: 'Protetor de para-brisas',
-    pontos: 300,
-    descricao: 'Protetor solar para o para-brisas',
-  },
-  {
     id: 'check-up',
     nome: 'Check-up rápido',
     pontos: 500,

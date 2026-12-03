@@ -1,6 +1,5 @@
 id,nome,pontos,activo,descricao
 aromatizante,Aromatizante,100,sim,Aromatizante para o habitáculo
-protetor-para-brisas,Protetor de para-brisas,300,sim,Protetor solar para o para-brisas
 check-up,Check-up rápido,500,sim,Verificação de níveis luzes pneus e bateria
 pre-inspecao,Pré-inspeção,1000,sim,Verificação do carro antes da inspeção periódica
 limpeza-completa,Limpeza interior e exterior,1200,sim,Lavagem exterior e limpeza completa do habitáculo
